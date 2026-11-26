@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AmiPOS - Kardex de Inventario (Prototipo: pantalla standalone consolidada)</title>
+    <!--
+        PROTOTIPO DE LABORATORIO — no forma parte de funcionalidades/
+        Ver: archive/LAB/bench-amipos/benchmark-competencia-amipos.md (Roadmap de corto plazo, #Kardex de inventario)
+        Caso de uso: historial de movimientos consolidado, TODOS los productos, en pantalla propia.
+        Complementa a kardex-producto-tab.html (variante embebida, un producto a la vez).
+        Shell (sidebar/mobile-header) reutilizado desde:
+        funcionalidades/catalogo-inventario/2025-12-evolution-1-PROD/common/mockups-ux-ready/us002-edicion-productos.html
+        Tipos de movimiento (según correo del equipo): Entradas, Salidas, Ventas, Anulaciones.
+        Este archivo es un mockup aislado para revisión/validación, no está conectado a datos reales.
+    -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Flaticons CDN -->
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-bold-rounded/css/uicons-bold-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        /* AMIPOS Framework Variables */
+        :root {
+            /* Colors - Primary */
+            --primary-50: #EFF6FF;
+            --primary-100: #F5FBFF;
+            --primary-200: #82CCF7;
+            --primary-300: #32A2E4;
+            --primary-400: #2699d6;
+            --primary-500: #329ed8;
+            --primary-600: #2699d6;
+            --primary-700: #1E40AF;
+            --primary-800: #1E3A8A;
+            --primary-900: #1E293B;
+
+            /* Colors - Semantic */
+            --success-light: #D1FAE5;
+            --success-base: #10B981;
+            --success-dark: #065F46;
+            
+            --error-light: #FEE2E2;
+            --error-base: #EF4444;
+            --error-dark: #991B1B;
+            
+            --warning-light: #FEF3C7;
+            --warning-base: #F59E0B;
+            --warning-dark: #92400E;
+            
+            --info-light: #DBEAFE;
+            --info-base: #3B82F6;
+            --info-dark: #1E40AF;
+
+            /* Colors - Neutral */
+            --neutral-0: #FFFFFF;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-400: #9CA3AF;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-800: #1F2937;
+            --neutral-900: #111827;
+
+            /* Spacing Scale */
+            --space-0: 0px;
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
+            --space-10: 40px;
+            --space-12: 48px;
+            --space-16: 64px;
+            --space-20: 80px;
+            --space-24: 96px;
+
+            /* Typography */
+            --font-sans: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: "JetBrains Mono", Monaco, Consolas, monospace;
+            
+            --text-xs: 12px;
+            --text-sm: 14px;
+            --text-base: 16px;
+            --text-lg: 18px;
+            --text-xl: 20px;
+            --text-2xl: 24px;
+            --text-3xl: 30px;
+            --text-4xl: 36px;
+            --text-5xl: 48px;
+
+            --font-normal: 400;
+            --font-medium: 500;
+            --font-semibold: 600;
+            --font-bold: 700;
+
+            --line-tight: 1.25;
+            --line-normal: 1.5;
+            --line-relaxed: 1.75;
+
+            /* Border Radius */
+            --radius-none: 0px;
+            --radius-sm: 4px;
+            --radius-base: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+
+            /* Shadows */
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-base: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 8px 12px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.2);
+
+            /* Animation */
+            --duration-fast: 150ms;
+            --duration-normal: 300ms;
+            --duration-slow: 500ms;
+            
+            --ease-linear: linear;
+            --ease: ease;
+            --ease-in: cubic-bezier(0.4, 0, 1, 1);
+            --ease-out: cubic-bezier(0, 0, 0.2, 1);
+            --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Apply Poppins font to body */
+        body {
+            font-family: var(--font-sans) !important;
+            color: var(--neutral-700);
+            background-color: var(--neutral-0);
+            line-height: var(--line-normal);
+        }
+
+        /* Typography following AMIPOS framework */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-sans);
+            font-weight: var(--font-semibold);
+            line-height: var(--line-tight);
+            color: var(--neutral-800);
+            margin-bottom: var(--space-4);
+        }
+
+        h1 { font-size: var(--text-2xl); }
+        h2 { font-size: var(--text-xl); }
+        h3 { font-size: var(--text-lg); }
+        h4 { font-size: var(--text-base); }
+        h5 { font-size: var(--text-sm); }
+        h6 { font-size: var(--text-sm); }
+
+        p {
+            margin-bottom: var(--space-4);
+            color: var(--neutral-600);
+            font-family: var(--font-sans);
+        }
+
+        .card-title {
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+            color: var(--neutral-800);
+        }
+
+        .card-text {
+            font-family: var(--font-sans);
+            color: var(--neutral-600);
+        }
+
+        /* Button improvements */
+        .btn {
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast) var(--ease-out);
+        }
+
+        .btn-outline-primary {
+            border-color: var(--primary-300);
+            color: var(--primary-600);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-50);
+            border-color: var(--primary-500);
+            color: var(--primary-700);
+        }
+
+        /* Form controls */
+        .form-control, .form-select {
+            font-family: var(--font-sans);
+            border-radius: var(--radius-base);
+            border-color: var(--neutral-300);
+            transition: border-color var(--duration-fast) var(--ease-out);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-400);
+            box-shadow: 0 0 0 3px var(--primary-100);
+        }
+
+        /* Badge improvements */
+        .badge {
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+
+        .bg-success {
+            background-color: var(--success-base) !important;
+        }
+
+        .bg-warning {
+            background-color: var(--warning-base) !important;
+        }
+
+        .bg-info {
+            background-color: var(--info-base) !important;
+        }
+        
+        .navbar-brand {
+            color: var(--primary-600) !important;
+            font-weight: var(--font-semibold);
+            font-family: var(--font-sans);
+        }
+        
+        .btn-amipos,
+        .amipos-button--primary {
+            background-color: var(--primary-600);
+            color: var(--neutral-0);
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+            transition: all var(--duration-fast) var(--ease-out);
+            box-shadow: var(--shadow-sm);
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3) var(--space-6);
+        }
+        
+        .btn-amipos:hover,
+        .amipos-button--primary:hover {
+            background-color: var(--primary-600);
+            color: var(--neutral-0);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-amipos:active,
+        .amipos-button--primary:active {
+            background-color: var(--primary-700);
+            transform: translateY(0);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn-amipos:focus,
+        .amipos-button--primary:focus {
+            outline: 3px solid var(--primary-100);
+            outline-offset: 2px;
+        }
+        
+        .catalog-header {
+            background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
+            padding: var(--space-5);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-5);
+            font-family: var(--font-sans);
+        }
+        
+        .catalog-header h1 {
+            font-weight: var(--font-semibold);
+            color: var(--neutral-800);
+            margin-bottom: var(--space-4);
+        }
+        
+        .search-controls {
+            background-color: var(--neutral-0);
+            padding: var(--space-5);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-5);
+            font-family: var(--font-sans);
+        }
+        
+        .product-card {
+            transition: all var(--duration-normal) var(--ease-out);
+            cursor: pointer;
+            height: 100%;
+            background-color: var(--neutral-0);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xs);
+            font-family: var(--font-sans);
+        }
+        
+        .product-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        
+        .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+        }
+        
+        .product-origin-badge {
+            font-size: var(--text-xs);
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-full);
+            font-weight: var(--font-semibold);
+            font-family: var(--font-sans);
+        }
+        
+        .suggested-origin {
+            background-color: var(--info-base);
+            color: var(--neutral-0);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .manual-origin {
+            background-color: var(--success-base);
+            color: var(--neutral-0);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .stock-badge {
+            font-weight: bold;
+        }
+        
+        .stock-high {
+            color: var(--success-base);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .stock-medium {
+            color: var(--warning-base);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .stock-low {
+            color: var(--error-base);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .sort-indicator {
+            margin-left: 5px;
+            opacity: 0.5;
+        }
+        
+        .sort-indicator.active {
+            opacity: 1;
+        }
+        
+        .edit-modal .protected-field {
+            background-color: #f8f9fa;
+            border-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .edit-modal .protected-field:focus {
+            background-color: #f8f9fa;
+            border-color: #6c757d;
+            box-shadow: none;
+        }
+
+        .protection-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .perishable-section {
+            background-color: var(--warning-light);
+            border: 1px solid var(--warning-base);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            margin-top: var(--space-3);
+        }
+        
+        .filter-chip {
+            display: inline-block;
+            padding: var(--space-1) var(--space-3);
+            margin: var(--space-1);
+            background-color: var(--primary-500);
+            color: var(--neutral-0);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .filter-chip .btn-close {
+            color: var(--neutral-0);
+            opacity: 0.8;
+            margin-left: var(--space-2);
+        }
+
+        /* Estilos para estados de productos */
+        .product-card.inactive {
+            opacity: 0.6;
+            background-color: var(--neutral-50);
+            border: 2px dashed var(--neutral-400);
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: var(--space-3);
+            right: var(--space-3);
+            font-size: var(--text-xs);
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-base);
+            font-family: var(--font-sans);
+            font-weight: var(--font-semibold);
+        }
+        
+        .status-active {
+            background-color: var(--success-base);
+            color: var(--neutral-0);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .status-inactive {
+            background-color: var(--warning-base);
+            color: var(--neutral-900);
+            font-family: var(--font-sans);
+            font-weight: var(--font-medium);
+        }
+        
+        .online-store-indicator {
+            background-color: var(--info-light);
+            color: var(--info-dark);
+            border: 1px solid var(--info-base);
+            font-size: var(--text-xs);
+            font-weight: var(--font-medium);
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-base);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            position: absolute;
+            top: var(--space-10);
+            right: var(--space-3);
+        }
+        
+        .online-store-indicator i {
+            font-size: 10px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        
+        .status-buttons .btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-base);
+            font-size: 0;
+        }
+        
+        .status-buttons .btn i {
+            font-size: 14px;
+        }
+
+        .audit-log {
+            background-color: var(--neutral-50);
+            border-left: var(--space-1) solid var(--info-base);
+            padding: var(--space-3) var(--space-4);
+            margin-bottom: var(--space-3);
+            border-radius: 0 var(--radius-base) var(--radius-base) 0;
+            font-family: var(--font-sans);
+        }
+
+        /* Container Wrapper */
+        .container-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+        }
+
+        /* ⭐ 2026-11-03 — Menú lateral como producción (amiPOS-APP: Drawer.tsx / DrawerContent.tsx /
+           DrawerItem.web.tsx / Collapsible.tsx). Medidas y colores de esos componentes: ancho 260px, panel azul
+           con negocio, código de comercio y plan; contenido blanco con ítems de 14px (#6B7280), íconos Lucide de
+           16px (#6C6C6C), separadores #E0E6ED, ítem activo con fondo azul 10% y borde izquierdo de 3px.
+           Visible y fijo desde 768px (como producción); por debajo, hamburguesa + drawer. */
+        :root { --amipos-topbar: #2699d6; --menu-w: 260px; }
+        .sidebar-menu {
+            width: var(--menu-w);
+            background-color: var(--primary-500);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1001;
+            overflow: hidden;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .sidebar-menu.open { transform: translateX(0); }
+
+        .header-section { padding: var(--space-4) 14px; color: var(--neutral-0); }
+        .logo-section { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); }
+        .logo-icon {
+            width: 56px; height: 56px; flex-shrink: 0;
+            background: var(--neutral-0); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: var(--font-bold); color: var(--primary-500);
+        }
+        .business-info { min-width: 0; }
+        .business-info h1 { font-size: var(--text-base); font-weight: var(--font-bold); margin: 0 0 2px; color: var(--neutral-0); }
+        .business-info p { font-size: 13px; font-weight: var(--font-normal); color: var(--neutral-0); margin: 0; }
+        .business-code {
+            margin-bottom: var(--space-3); padding: 8px 10px; font-size: 12.5px; font-weight: var(--font-normal); white-space: nowrap;
+            background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 6px;
+        }
+        .business-code span { font-weight: var(--font-semibold); }
+        .subscription-badge {
+            background: #184287; border-radius: 10px; padding: 12px; margin-bottom: var(--space-2);
+            font-size: var(--text-sm); font-weight: var(--font-normal); text-align: center;
+        }
+        .subscription-badge span { font-weight: var(--font-bold); }
+
+        .cobrar-btn, .change-location-btn {
+            width: 100%; background: var(--neutral-0); border-radius: 8px;
+            padding: 10px 12px; display: flex; align-items: center; justify-content: center;
+            gap: 8px; margin-bottom: var(--space-4); cursor: pointer;
+            font-size: var(--text-sm); font-weight: var(--font-semibold); font-family: var(--font-sans);
+            text-decoration: none; transition: all var(--duration-fast) var(--ease-out);
+        }
+        .cobrar-btn { border: 2px solid #74BE00; color: #74BE00; }
+        .change-location-btn { border: 2px solid #2699D6; color: #2699D6; }
+        .cobrar-btn:hover { background: #f4fae6; color: #5f9c00; }
+        .change-location-btn:hover { background: var(--neutral-50); }
+        .menu-item-icon { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 2; }
+
+        .menu-content { flex: 1; min-height: 0; background: var(--neutral-0); padding: 24px 16px 40px; overflow-y: auto; }
+        .menu-content::-webkit-scrollbar { width: 6px; }
+        .menu-content::-webkit-scrollbar-track { background: var(--neutral-100); border-radius: 6px; }
+        .menu-content::-webkit-scrollbar-thumb { background: var(--neutral-300); border-radius: 6px; }
+        .menu-content::-webkit-scrollbar-thumb:hover { background: var(--neutral-400); }
+
+        .feature-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 2px;
+            border-bottom: 1px solid #E0E6ED; cursor: pointer; font-family: var(--font-sans);
+            transition: background-color var(--duration-fast) var(--ease-out);
+        }
+        .feature-item:hover { background-color: var(--neutral-50); }
+        .feature-item.active { background: rgba(38, 153, 214, 0.1); border-left: 3px solid #2699D6; }
+        .feature-item-content { display: flex; align-items: center; color: #6C6C6C; }
+        .feature-item-text { font-size: var(--text-sm); color: #6B7280; }
+        .feature-item[data-depth="2"] { padding-left: 24px; }
+        .feature-item[data-depth="3"] { padding-left: 36px; }
+
+        .collapsible-section { width: 100%; margin-bottom: 16px; }
+        .collapsible-header, .collapsible-sub-header {
+            display: flex; align-items: center; justify-content: space-between; width: 100%;
+            padding: 12px; min-height: 44px; border: none; text-align: left; cursor: pointer;
+            font-family: var(--font-sans); font-size: var(--text-sm); color: #6B7280;
+            transition: background var(--duration-fast) var(--ease-out);
+        }
+        .collapsible-header { background: #FAFBFA; border-radius: 8px; font-weight: var(--font-medium); color: #464646; }
+        .collapsible-header:hover { background: var(--neutral-100); }
+        /* nivel 2: sin fondo, sangría de 24px y semibold (producción: level !== 1) */
+        .collapsible-sub-header { background: transparent; padding-left: 24px; font-weight: var(--font-semibold); }
+        .collapsible-sub-header:hover { background: var(--neutral-50); }
+        .collapsible-sub-header .sub-title { display: flex; align-items: center; gap: 8px; }
+        .chevron-ic { width: 16px; height: 16px; color: #6C6C6C; flex-shrink: 0; }
+        .collapsible-content { display: none; padding-top: 8px; background: var(--neutral-0); }
+        .collapsible-section.open > .collapsible-content { display: block; }
+        .collapsible-content > div { min-height: 0; }
+
+        /* ⭐ Siempre visible (2026-10-08) — es el único disparador para abrir el
+           sidebar ahora que es un drawer en todas las resoluciones, ya no "mobile
+           hamburger button" exclusivo de pantallas angostas. */
+        .mobile-header {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 60px;
+            background: var(--amipos-topbar);
+            /* ⭐ 2026-10-08: por debajo de .mobile-overlay (999) a propósito — con el
+               menú abierto, el header también debe quedar oscurecido junto con el
+               resto de la página, no brillante como si estuviera "activo". El
+               sidebar (1001) sigue por encima de todo, overlay incluido. */
+            z-index: 500;
+            padding: 0 16px;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .hamburger-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* producción (Header.tsx, solo móvil): título blanco de 32px en negrita con letter-spacing 1 */
+        .mobile-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        /* Mobile Overlay — visibility/pointer-events (no display) para que nunca
+           bloquee clics cuando el menú está cerrado, sin importar el breakpoint
+           (bug reportado 2026-09-30: quedaba capturando toda la pantalla). */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Nunca reserva margen para el sidebar — es un drawer en cualquier ancho;
+           padding-top:60px reserva el espacio del .mobile-header, que está siempre
+           fijo arriba. */
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            padding-top: 60px;
+            width: 100vw;
+            box-sizing: border-box;
+        }
+
+        /* ⭐ 2026-11-03 — Menú visible y fijo desde 1280px (decisión de UX; producción lo fija desde 768px); por debajo,
+           colapsado como en móvil: barra azul con hamburguesa + drawer. Con el menú fijo no hay barra superior
+           (en producción solo existe en móvil) y el contenido deja el ancho del menú. */
+        @media (min-width: 1280px) {
+            .sidebar-menu { transform: none; z-index: 1000; }
+            .mobile-overlay { display: none; }
+            .mobile-header { display: none; }
+            .main-content { margin-left: var(--menu-w); width: calc(100vw - var(--menu-w)); padding-top: 0; }
+        }
+
+        /* --- Kardex consolidado (prototipo LAB) --- */
+        .kardex-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+        }
+
+        .kardex-filters select,
+        .kardex-filters input {
+            width: auto;
+        }
+
+        /* Rango de fechas del Kardex — Desde/Hasta libres en vez de un select de rangos
+           predefinidos (mismo criterio que la variante por producto, kardex-producto-tab). */
+        .kardex-rango-fechas {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+        }
+
+        .kardex-rango-fechas label {
+            font-size: var(--text-xs);
+            color: var(--neutral-500);
+            font-weight: var(--font-medium);
+            margin: 0;
+        }
+
+        .kardex-rango-fechas input[type="date"] {
+            width: auto;
+        }
+
+        .kardex-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+        }
+
+        .kardex-summary-card {
+            flex: 1;
+            min-width: 160px;
+            background-color: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+        }
+
+        .kardex-summary-card .value {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-semibold);
+            color: var(--neutral-900);
+        }
+
+        .kardex-summary-card .label {
+            font-size: var(--text-xs);
+            color: var(--neutral-500);
+            text-transform: uppercase;
+        }
+
+        .kardex-table-card {
+            background-color: var(--neutral-0);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .kardex-table-card .table-responsive {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        /* Tabla menos apretada (antes .table-sm) — más padding y altura de línea para
+           que el badge de tipo + el motivo debajo respiren (feedback 2026-09-29). */
+        .kardex-table td,
+        .kardex-table th {
+            padding: var(--space-3) var(--space-4);
+            vertical-align: middle;
+        }
+
+        .kardex-table-card thead th {
+            position: sticky;
+            top: 0;
+            background-color: var(--neutral-50);
+            font-size: var(--text-xs);
+            text-transform: uppercase;
+            color: var(--neutral-600);
+            z-index: 1;
+        }
+
+        .kardex-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-medium);
+        }
+
+        .kardex-badge.entrada { background-color: var(--success-light); color: var(--success-dark); }
+        .kardex-badge.salida { background-color: var(--error-light); color: var(--error-dark); }
+        .kardex-badge.venta { background-color: var(--info-light); color: var(--info-dark); }
+        .kardex-badge.anulacion { background-color: var(--warning-light); color: var(--warning-dark); }
+
+        /* Motivo específico del movimiento (catálogo real) — dato adicional bajo el
+           badge de tipo, no lo reemplaza. */
+        .kardex-motivo {
+            margin-top: 3px;
+            font-size: 10px;
+            color: var(--neutral-500);
+        }
+
+        /* Nombre de producto clickeable en la tabla consolidada — atajo al kardex
+           completo de ese producto (mismo filtro que el select "Producto"). */
+        .kardex-producto-link {
+            color: var(--neutral-900);
+            font-weight: var(--font-medium);
+            text-decoration: none;
+        }
+
+        .kardex-producto-link:hover {
+            color: var(--primary-600);
+            text-decoration: underline;
+        }
+
+        .kardex-empty {
+            text-align: center;
+            padding: var(--space-6);
+            color: var(--neutral-500);
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra superior: solo existe con el menú colapsado (< 1280px), como en producción (Header.tsx, solo móvil) -->
+    <div class="mobile-header">
+        <button class="hamburger-btn" onclick="toggleMobileMenu()" title="Menú" aria-label="Abrir menú">
+            <i data-lucide="menu" style="width: 24px; height: 24px;"></i>
+        </button>
+        <span class="mobile-title">amiPOS</span>
+        <span style="width: 40px;"></span>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+    <div class="container-wrapper">
+        <div class="sidebar-menu">
+            <!-- ⭐ 2026-11-03 — Menú lateral como producción (amiPOS-APP: Drawer/DrawerContent/DrawerItem).
+                 Visible y fijo desde 1280px; por debajo, barra superior con hamburguesa + drawer (decisión de UX; producción lo fija desde 768px). El rediseño
+                 del menú queda para un segundo release. Íconos Lucide con los mismos nombres que usa producción
+                 (navigation/useRoutes.ts); amiPASS usa su isotipo en verde #74BF00. -->
+            <div class="header-section">
+                <div class="logo-section">
+                    <div class="logo-icon">a</div>
+                    <div class="business-info">
+                        <h1>Cafetería Curiñanca MUT</h1>
+                        <p>Vicuña Mackenna 4535</p>
+                    </div>
+                </div>
+                <div class="business-code">Mi código de comercio: <span>1028901</span></div>
+                <div class="subscription-badge">Suscripción: <span id="planBadgeText">PLAN PRO</span></div>
+            </div>
+
+            <div class="menu-content" id="menuContent">
+                <button class="change-location-btn" onclick="changeLocation()">
+                    <i data-lucide="refresh-ccw" class="menu-item-icon"></i>
+                    <span>Cambiar de local</span>
+                </button>
+                <a href="us001-seleccion-flujo-cobro.html" class="cobrar-btn">
+                    <i data-lucide="zap" class="menu-item-icon"></i>
+                    <span>Cobra fácil</span>
+                </a>
+                <div class="feature-item" data-depth="1" onclick="navigateTo('Inicio', this)"><div class="feature-item-content"><i data-lucide="house" class="menu-item-icon"></i></div><span class="feature-item-text">Inicio</span></div>
+                <div class="feature-item" data-depth="1" onclick="navigateTo('Resumen de ventas', this)"><div class="feature-item-content"><i data-lucide="chart-no-axes-column-increasing" class="menu-item-icon"></i></div><span class="feature-item-text">Resumen de ventas</span></div>
+                <div class="collapsible-section"><button class="collapsible-header" onclick="toggleSection(this)"><span>Impulsa tus ventas</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Promociones</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Crear promoción', this)"><div class="feature-item-content"><i data-lucide="plus" class="menu-item-icon"></i></div><span class="feature-item-text">Crear promoción</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Lista de promociones', this)"><div class="feature-item-content"><i data-lucide="list" class="menu-item-icon"></i></div><span class="feature-item-text">Lista de promociones</span></div></div></div></div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Fidelización de clientes</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Listado de clientes frecuentes', this)"><div class="feature-item-content"><i data-lucide="users" class="menu-item-icon"></i></div><span class="feature-item-text">Listado de clientes frecuentes</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Nuevo cliente frecuente', this)"><div class="feature-item-content"><i data-lucide="user-plus" class="menu-item-icon"></i></div><span class="feature-item-text">Nuevo cliente frecuente</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Autoenrolamiento clientes frecuentes', this)"><div class="feature-item-content"><i data-lucide="qr-code" class="menu-item-icon"></i></div><span class="feature-item-text">Autoenrolamiento clientes frecuentes</span></div></div></div></div></div></div></div>
+                <div class="collapsible-section"><button class="collapsible-header" onclick="toggleSection(this)"><span>Administra tu negocio</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Gestión de caja</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Apertura de Caja', this)"><div class="feature-item-content"><i data-lucide="lock-open" class="menu-item-icon"></i></div><span class="feature-item-text">Apertura de Caja</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Cierre de Caja', this)"><div class="feature-item-content"><i data-lucide="lock" class="menu-item-icon"></i></div><span class="feature-item-text">Cierre de Caja</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Cierre de jornada', this)"><div class="feature-item-content"><i data-lucide="clock" class="menu-item-icon"></i></div><span class="feature-item-text">Cierre de jornada</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Estado de caja en tiempo real', this)"><div class="feature-item-content"><i data-lucide="dollar-sign" class="menu-item-icon"></i></div><span class="feature-item-text">Estado de caja en tiempo real</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Retiro de efectivo', this)"><div class="feature-item-content"><i data-lucide="banknote-arrow-down" class="menu-item-icon"></i></div><span class="feature-item-text">Retiro de efectivo</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Ingreso de Efectivo', this)"><div class="feature-item-content"><i data-lucide="banknote-arrow-up" class="menu-item-icon"></i></div><span class="feature-item-text">Ingreso de Efectivo</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Bitácora de Caja', this)"><div class="feature-item-content"><i data-lucide="book-open-check" class="menu-item-icon"></i></div><span class="feature-item-text">Bitácora de Caja</span></div></div></div></div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Gestión de productos</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Catálogo de productos', this)"><div class="feature-item-content"><i data-lucide="grid-3x3" class="menu-item-icon"></i></div><span class="feature-item-text">Catálogo de productos</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Catálogo de packs', this)"><div class="feature-item-content"><i data-lucide="box" class="menu-item-icon"></i></div><span class="feature-item-text">Catálogo de packs</span></div><div class="feature-item active" data-depth="3" onclick="navigateTo('Análisis de mi inventario', this)"><div class="feature-item-content"><i data-lucide="chart-column" class="menu-item-icon"></i></div><span class="feature-item-text">Análisis de mi inventario</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Crear producto', this)"><div class="feature-item-content"><i data-lucide="plus" class="menu-item-icon"></i></div><span class="feature-item-text">Crear producto</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Crear Pack', this)"><div class="feature-item-content"><i data-lucide="circle-plus" class="menu-item-icon"></i></div><span class="feature-item-text">Crear Pack</span></div></div></div></div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Creación masiva</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Con factura', this)"><div class="feature-item-content"><i data-lucide="scan" class="menu-item-icon"></i></div><span class="feature-item-text">Con factura</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Con imagen/video (IA)', this)"><div class="feature-item-content"><i data-lucide="image" class="menu-item-icon"></i></div><span class="feature-item-text">Con imagen/video (IA)</span></div></div></div></div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title"><svg class="menu-item-icon" width="16" height="16" viewBox="0 0 228 224" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip_amipass_menu)"><path d="M225.1 86.4219C220.976 87.2911 216.704 87.1472 212.647 86.0026C208.59 84.858 204.87 82.7467 201.803 79.8483C198.977 77.1948 196.773 73.9453 195.351 70.3342C193.93 66.7231 193.324 62.8404 193.58 58.9664C193.613 58.4615 193.535 57.9557 193.349 57.485C193.164 57.0144 192.878 56.5906 192.51 56.2445C192.142 55.8985 191.701 55.6386 191.221 55.4835C190.741 55.3285 190.233 55.2823 189.733 55.3481C185.895 55.8507 181.994 55.4932 178.311 54.3018C174.628 53.1103 171.256 51.1144 168.434 48.4577C165.609 45.8006 163.406 42.5484 161.985 38.935C160.563 35.3216 159.958 31.4371 160.213 27.5609C160.246 27.0561 160.166 26.55 159.981 26.0794C159.796 25.6087 159.509 25.1851 159.141 24.8391C158.773 24.493 158.333 24.2331 157.853 24.0781C157.372 23.923 156.864 23.8767 156.364 23.9424C152.527 24.4493 148.625 24.094 144.942 22.9024C141.258 21.7107 137.885 19.7125 135.066 17.0523C130.33 12.6149 127.41 6.56867 126.874 0.0905688C123.297 -0.0647226 119.715 -0.0245237 116.143 0.211119C51.135 4.49301 -0.165427 45.1559 -8.97567e-05 106.942C0.165247 168.728 48.6693 224.181 110.28 224C152.621 223.879 190.424 211.29 211.137 176.342C220.546 160.465 228.06 131.11 228.015 111.766C227.983 103.236 227.006 94.7354 225.1 86.4219V86.4219Z" fill="#74BF00"/><path d="M155.01 138.829C152.5 149.64 153.838 153.424 156.438 155.083C156.908 155.391 157.273 155.837 157.48 156.361C157.687 156.885 157.728 157.46 157.596 158.007V158.007C157.454 158.62 157.108 159.167 156.617 159.558C156.126 159.95 155.518 160.163 154.891 160.164L125.28 160.254C124.59 160.254 123.925 159.999 123.412 159.537C122.898 159.075 122.573 158.439 122.499 157.751C122.154 154.278 122.271 150.775 122.845 147.333C113.992 154.133 101.666 163.194 80.0825 163.254C61.9104 163.254 45.4224 154.133 50.6832 131.592C55.6433 110.243 73.2281 99.3277 94.0005 96.5837L123.536 92.6184C128.677 91.9852 135.246 90.1156 136.673 83.9642C139.484 71.9026 126.903 71.2693 118.726 71.2843C106.612 71.2843 100.944 76.4709 97.8932 81.7328C97.4703 82.4645 97.0893 83.2196 96.7512 83.9944C96.4353 84.7703 95.8909 85.4304 95.1895 85.886C94.4881 86.3416 93.6643 86.5707 92.8292 86.5423H69.0194C68.5598 86.5425 68.1082 86.429 67.7027 86.212C67.2973 85.9949 66.9514 85.681 66.6958 85.2978C66.4402 84.9147 66.2818 84.4741 66.2364 84.0154C66.1909 83.5566 66.2591 83.0937 66.4345 82.6676C78.459 52.7095 104.162 48.2918 127.925 48.2314C144.97 48.2314 175.001 52.7545 168.749 79.6822L155.01 138.829ZM129.999 112.641C130.112 112.158 130.095 111.654 129.949 111.181C129.804 110.707 129.534 110.281 129.17 109.946C128.806 109.612 128.36 109.38 127.877 109.276C127.394 109.172 126.891 109.199 126.422 109.354C120.543 111.183 114.504 112.446 108.385 113.123C96.1353 115.008 85.7636 117.646 82.9829 129.603C80.6381 139.659 88.5605 142.719 94.708 142.704C108.792 142.704 125.009 134.412 128.12 121.069L129.999 112.641Z" fill="white"/></g><defs><clipPath id="clip_amipass_menu"><rect width="228" height="224" fill="white"/></clipPath></defs></svg>amiPASS ®</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Facturación', this)"><div class="feature-item-content"><i data-lucide="receipt" class="menu-item-icon"></i></div><span class="feature-item-text">Facturación</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Reporte de ventas', this)"><div class="feature-item-content"><svg class="menu-item-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></div><span class="feature-item-text">Reporte de ventas</span></div></div></div></div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Tareas con IA</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Grabar nueva tarea', this)"><div class="feature-item-content"><i data-lucide="mic" class="menu-item-icon"></i></div><span class="feature-item-text">Grabar nueva tarea</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Lista de Tareas', this)"><div class="feature-item-content"><i data-lucide="list-checks" class="menu-item-icon"></i></div><span class="feature-item-text">Lista de Tareas</span></div></div></div></div></div></div></div>
+                <div class="collapsible-section"><button class="collapsible-header" onclick="toggleSection(this)"><span>Módulos adicionales</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="2" onclick="navigateTo('Análisis de mi negocio', this)"><div class="feature-item-content"><i data-lucide="trending-up" class="menu-item-icon"></i></div><span class="feature-item-text">Análisis de mi negocio</span></div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title"><i data-lucide="users" class="menu-item-icon"></i>Perfiles</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Crear Usuario', this)"><div class="feature-item-content"><i data-lucide="user-plus" class="menu-item-icon"></i></div><span class="feature-item-text">Crear Usuario</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Lista de Usuarios', this)"><div class="feature-item-content"><i data-lucide="users" class="menu-item-icon"></i></div><span class="feature-item-text">Lista de Usuarios</span></div></div></div></div></div></div></div>
+                <div class="collapsible-section"><button class="collapsible-header" onclick="toggleSection(this)"><span>Mi cuenta</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="collapsible-section"><button class="collapsible-sub-header" onclick="toggleSection(this)"><span class="sub-title">Local(es)</span><i data-lucide="chevron-right" class="chevron-ic"></i></button><div class="collapsible-content"><div><div class="feature-item" data-depth="3" onclick="navigateTo('Crear Nuevo Local', this)"><div class="feature-item-content"><i data-lucide="circle-plus" class="menu-item-icon"></i></div><span class="feature-item-text">Crear Nuevo Local</span></div><div class="feature-item" data-depth="3" onclick="navigateTo('Mis Locales', this)"><div class="feature-item-content"><i data-lucide="store" class="menu-item-icon"></i></div><span class="feature-item-text">Mis Locales</span></div></div></div></div><div class="feature-item" data-depth="2" onclick="logout()"><div class="feature-item-content"><i data-lucide="log-out" class="menu-item-icon"></i></div><span class="feature-item-text">Cerrar sesión</span></div></div></div></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="container-fluid mt-4">
+        <!-- Header -->
+        <div class="catalog-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2><i class="fi fi-rr-history"></i> Kardex de Inventario</h2>
+                    <p class="mb-0 text-muted">Historial consolidado de movimientos de todos los productos</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="kardex-producto-tab.html" class="btn btn-outline-primary">
+                        <i class="fi fi-rr-apps"></i> Ver por producto
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="kardex-summary" id="kardexSummary"></div>
+
+        <div class="kardex-filters">
+            <select class="form-select form-select-sm" id="kardexProductoFilter" onchange="renderKardexConsolidado()">
+                <option value="todos">Todos los productos</option>
+                <option value="1">Coca-Cola Original 500ml</option>
+                <option value="2">Agua Natural 1L Local</option>
+                <option value="3">Pan Integral Bimbo 680g</option>
+            </select>
+            <select class="form-select form-select-sm" id="kardexTipoFilter" onchange="renderKardexConsolidado()">
+                <option value="todos">Todos los movimientos</option>
+                <option value="entrada">Entradas</option>
+                <option value="salida">Salidas</option>
+                <option value="venta">Ventas</option>
+                <option value="anulacion">Anulaciones</option>
+            </select>
+            <div class="kardex-rango-fechas">
+                <label for="kardexFechaDesde">Desde</label>
+                <input type="date" class="form-control form-control-sm" id="kardexFechaDesde" onchange="renderKardexConsolidado()">
+                <label for="kardexFechaHasta">Hasta</label>
+                <input type="date" class="form-control form-control-sm" id="kardexFechaHasta" onchange="renderKardexConsolidado()">
+            </div>
+        </div>
+
+        <div class="kardex-table-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 kardex-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Cantidad</th>
+                            <th class="text-end">Stock resultante</th>
+                            <th>Origen / Usuario</th>
+                            <th>Referencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kardexTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+    </div><!-- /.main-content -->
+    </div><!-- /.container-wrapper -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- Kardex consolidado (prototipo LAB) ---
+        // Mismo dataset simulado que kardex-producto-tab.html, para que ambas
+        // variantes sean consistentes al validarlas en conjunto.
+        // Motivos según catálogo real (archivo "Motivos Entrada y Salida Inventario.xlsx",
+        // revisado 2026-09-29) — dato adicional del movimiento, el "tipo" no se reemplaza.
+        // Mismo criterio y mismo dataset que kardex-producto-tab.html (ver ese archivo para
+        // el listado completo de motivos disponibles en el catálogo real).
+        const kardexData = {
+            1: { nombre: 'Coca-Cola Original 500ml', movimientos: [
+                { fecha: '2026-09-24 18:32', tipo: 'venta', motivo: 'Venta', cantidad: -2, stock: 45, origen: 'Caja 1 - M. Fuentes', referencia: 'Ticket #10482' },
+                { fecha: '2026-09-24 11:05', tipo: 'venta', motivo: 'Venta', cantidad: -1, stock: 47, origen: 'Caja 2 - J. Rojas', referencia: 'Ticket #10465' },
+                { fecha: '2026-09-22 09:15', tipo: 'entrada', motivo: 'Compra a proveedor', cantidad: 24, stock: 48, origen: 'Recepción - Bodega', referencia: 'OC-2026-0913' },
+                { fecha: '2026-09-20 20:41', tipo: 'venta', motivo: 'Venta', cantidad: -3, stock: 24, origen: 'Caja 1 - M. Fuentes', referencia: 'Ticket #10312' },
+                { fecha: '2026-09-18 16:02', tipo: 'anulacion', motivo: 'Anulación de venta con reingreso de stock', cantidad: 1, stock: 27, origen: 'Caja 1 - M. Fuentes', referencia: 'Anula Ticket #10288' },
+                { fecha: '2026-09-15 10:20', tipo: 'salida', motivo: 'Merma por daño o rotura', cantidad: -2, stock: 26, origen: 'Merma - Producto dañado', referencia: 'Ajuste manual' },
+                { fecha: '2026-09-10 09:00', tipo: 'entrada', motivo: 'Compra a proveedor', cantidad: 30, stock: 28, origen: 'Recepción - Bodega', referencia: 'OC-2026-0871' },
+            ]},
+            2: { nombre: 'Agua Natural 1L Local', movimientos: [
+                { fecha: '2026-09-23 13:47', tipo: 'venta', motivo: 'Venta', cantidad: -4, stock: 28, origen: 'Caja 2 - J. Rojas', referencia: 'Ticket #10471' },
+                { fecha: '2026-09-21 08:30', tipo: 'entrada', motivo: 'Compra a proveedor', cantidad: 20, stock: 32, origen: 'Recepción - Proveedor Local', referencia: 'OC-2026-0902' },
+                { fecha: '2026-09-19 19:10', tipo: 'salida', motivo: 'Merma por vencimiento', cantidad: -1, stock: 12, origen: 'Merma - Vencimiento', referencia: 'Ajuste manual' },
+                { fecha: '2026-09-12 09:00', tipo: 'entrada', motivo: 'Compra a proveedor', cantidad: 13, stock: 13, origen: 'Recepción - Proveedor Local', referencia: 'OC-2026-0844' },
+            ]},
+            3: { nombre: 'Pan Integral Bimbo 680g', movimientos: [
+                { fecha: '2026-09-24 08:12', tipo: 'venta', motivo: 'Venta', cantidad: -2, stock: 8, origen: 'Caja 1 - M. Fuentes', referencia: 'Ticket #10479' },
+                { fecha: '2026-09-23 17:55', tipo: 'anulacion', motivo: 'Anulación de venta con reingreso de stock', cantidad: 1, stock: 10, origen: 'Caja 2 - J. Rojas', referencia: 'Anula Ticket #10453' },
+                { fecha: '2026-09-22 09:30', tipo: 'entrada', motivo: 'Compra a proveedor', cantidad: 15, stock: 9, origen: 'Recepción - Bimbo', referencia: 'OC-2026-0910' },
+                { fecha: '2026-09-17 21:00', tipo: 'salida', motivo: 'Merma por vencimiento', cantidad: -6, stock: -6, origen: 'Merma - Vencido', referencia: 'Ajuste manual' },
+            ]},
+        };
+
+        const KARDEX_LABELS = {
+            entrada: { texto: 'Entrada', clase: 'entrada', icono: 'fi-rr-arrow-small-down' },
+            salida: { texto: 'Salida', clase: 'salida', icono: 'fi-rr-arrow-small-up' },
+            venta: { texto: 'Venta', clase: 'venta', icono: 'fi-rr-shopping-cart' },
+            anulacion: { texto: 'Anulación', clase: 'anulacion', icono: 'fi-rr-undo' },
+        };
+
+        // Atajo para ver el kardex completo de un producto: clickear su nombre en la
+        // tabla aplica el mismo filtro que el select "Producto" (feedback 2026-09-30 —
+        // más directo que abrir el dropdown y buscarlo ahí).
+        function filtrarPorProducto(productoId) {
+            document.getElementById('kardexProductoFilter').value = productoId;
+            renderKardexConsolidado();
+            document.querySelector('.kardex-filters').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderKardexConsolidado() {
+            const tbody = document.getElementById('kardexTableBody');
+            const summary = document.getElementById('kardexSummary');
+            const productoFiltro = document.getElementById('kardexProductoFilter').value;
+            const tipoFiltro = document.getElementById('kardexTipoFilter').value;
+            const fechaDesde = document.getElementById('kardexFechaDesde').value;
+            const fechaHasta = document.getElementById('kardexFechaHasta').value;
+
+            let filas = [];
+            Object.keys(kardexData).forEach(productoId => {
+                if (productoFiltro !== 'todos' && productoFiltro !== productoId) return;
+                kardexData[productoId].movimientos.forEach(m => {
+                    filas.push(Object.assign({ productoId, productoNombre: kardexData[productoId].nombre }, m));
+                });
+            });
+
+            if (tipoFiltro !== 'todos') {
+                filas = filas.filter(m => m.tipo === tipoFiltro);
+            }
+
+            // Rango de fechas libre (Desde/Hasta) — cualquiera de los dos puede quedar
+            // vacío, en cuyo caso ese extremo no acota el filtro.
+            if (fechaDesde) {
+                const limiteDesde = new Date(`${fechaDesde}T00:00:00`);
+                filas = filas.filter(m => new Date(m.fecha.replace(' ', 'T')) >= limiteDesde);
+            }
+            if (fechaHasta) {
+                const limiteHasta = new Date(`${fechaHasta}T23:59:59`);
+                filas = filas.filter(m => new Date(m.fecha.replace(' ', 'T')) <= limiteHasta);
+            }
+
+            filas.sort((a, b) => new Date(b.fecha.replace(' ', 'T')) - new Date(a.fecha.replace(' ', 'T')));
+
+            if (filas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="kardex-empty"><i class="fi fi-rr-inbox"></i><br>Sin movimientos para este filtro</div></td></tr>';
+            } else {
+                tbody.innerHTML = filas.map(m => {
+                    const info = KARDEX_LABELS[m.tipo];
+                    const signo = m.cantidad > 0 ? '+' : '';
+                    return `
+                        <tr>
+                            <td>${m.fecha}</td>
+                            <td><a href="#" class="kardex-producto-link" onclick="event.preventDefault(); filtrarPorProducto('${m.productoId}')">${m.productoNombre}</a></td>
+                            <td>
+                                <span class="kardex-badge ${info.clase}"><i class="fi ${info.icono}"></i> ${info.texto}</span>
+                                ${m.motivo ? `<div class="kardex-motivo">${m.motivo}</div>` : ''}
+                            </td>
+                            <td class="text-end">${signo}${m.cantidad}</td>
+                            <td class="text-end">${m.stock}</td>
+                            <td>${m.origen}</td>
+                            <td>${m.referencia}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const entradas = filas.filter(m => m.tipo === 'entrada').reduce((a, m) => a + m.cantidad, 0);
+            const salidas = filas.filter(m => m.tipo === 'salida' || m.tipo === 'venta').reduce((a, m) => a + Math.abs(m.cantidad), 0);
+            const anulaciones = filas.filter(m => m.tipo === 'anulacion').length;
+
+            summary.innerHTML = `
+                <div class="kardex-summary-card"><div class="value">${entradas}</div><div class="label">Entradas</div></div>
+                <div class="kardex-summary-card"><div class="value">${salidas}</div><div class="label">Salidas / Ventas</div></div>
+                <div class="kardex-summary-card"><div class="value">${anulaciones}</div><div class="label">Anulaciones</div></div>
+                <div class="kardex-summary-card"><div class="value">${filas.length}</div><div class="label">Movimientos</div></div>
+            `;
+        }
+
+        // Initialize Lucide icons. El ítem activo (Análisis de mi inventario) deja abiertas las secciones que lo contienen.
+        document.querySelectorAll('.feature-item.active').forEach(el => {
+            let sec = el.closest('.collapsible-section');
+            while (sec) {
+                sec.classList.add('open');
+                const ic = sec.querySelector(':scope > button .chevron-ic');
+                if (ic) ic.setAttribute('data-lucide', 'chevron-down');
+                sec = sec.parentElement && sec.parentElement.closest('.collapsible-section');
+            }
+        });
+        lucide.createIcons();
+
+        // Sidebar functionality
+        function navigateTo(section, el) {
+            console.log('Navegando a:', section);
+            // ⭐ Sidebar Menu Plus (2026-10-08): estado activo sistemático vía clase,
+            // en vez de un solo ítem con style inline hardcodeado (era "Apertura de
+            // Caja" en la versión anterior, sin generalizar al resto del menú).
+            if (el) {
+                document.querySelectorAll('.feature-item.active').forEach(item => item.classList.remove('active'));
+                el.classList.add('active');
+            }
+            // Close mobile menu if open
+            if (!menuEsFijo()) {
+                closeMobileMenu();
+            }
+        }
+
+        function navigateToPromo(page) {
+            console.log('Navegando a promoción:', page);
+            // Aquí puedes agregar la navegación real hacia la página de promociones
+            if (!menuEsFijo()) {
+                closeMobileMenu();
+            }
+        }
+
+        function changeLocation() {
+            console.log('Cambiando de local...');
+        }
+
+        function logout() {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                console.log('Cerrando sesión...');
+            }
+        }
+
+        // ⭐ Sidebar Menu Plus (2026-10-08) — toggleSection ahora abre/cierra vía la
+        // clase .open en el .collapsible-section ancestro (la animación de alto la
+        // resuelve el CSS con grid-template-rows, y el chevron rota solo por CSS);
+        // antes dependía de swapear el ícono lucide "chevron-right"/"chevron-down" a
+        // mano en cada toggle.
+        function toggleSection(button) {
+            const section = button.closest('.collapsible-section');
+            section.classList.toggle('open');
+            // como producción: ChevronRight cerrado, ChevronDown abierto (sin rotación)
+            const icon = button.querySelector('.chevron-ic');
+            if (icon) {
+                icon.setAttribute('data-lucide', section.classList.contains('open') ? 'chevron-down' : 'chevron-right');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        // Menú lateral: fijo desde 1368px, drawer por debajo (como producción, con la corrección de breakpoint)
+        const MENU_FIJO_MIN = 1280; // fijo desde 1280px; por debajo, drawer con hamburguesa (decisión de UX)
+        function menuEsFijo() { return window.innerWidth >= MENU_FIJO_MIN; }
+
+        function toggleMobileMenu() {
+            // Con el menú fijo no hay nada que abrir ni cerrar.
+            if (menuEsFijo()) return;
+            const sidebar = document.querySelector('.sidebar-menu');
+            if (sidebar.classList.contains('open')) closeMobileMenu(); else openMobileMenu();
+        }
+
+        function openMobileMenu() {
+            if (menuEsFijo()) return;
+            document.querySelector('.sidebar-menu').classList.add('open');
+            document.querySelector('.mobile-overlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            document.querySelector('.sidebar-menu').classList.remove('open');
+            document.querySelector('.mobile-overlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        window.addEventListener('resize', function() { if (menuEsFijo()) closeMobileMenu(); });
+
+        // Initialize render inicial del Kardex
+        document.addEventListener('DOMContentLoaded', function() {
+          renderKardexConsolidado();
+        });
+    </script>
+
+</body>
+</html>
